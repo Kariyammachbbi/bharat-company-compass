@@ -33,3 +33,4 @@ use the editor.
 
 - Search logic lives in `src/search/` as pure TypeScript with no React or DOM imports; the interface only calls `buildIndex` and `search`. Why: the logic is tested on its own in `src/test/search.test.ts`.
 - Company data is read in the browser from `public/data/companies.csv`; no backend, database, login or AI call. Why: explicit product requirement.
+- Link values (`?q=`, `?state=`, `?status=`) are parsed as plain text by `parseLinkSearch` in `src/search/link.ts`, set as the router's `parseSearch`; `validateSearch` returns every key, `undefined` when unusable. Why: the default parser turns `?q=100685` into a number, and an omitted key falls back to that raw value.

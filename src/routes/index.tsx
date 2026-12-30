@@ -12,19 +12,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCompanies } from "@/hooks/use-companies";
+import { knownFilter, linkText } from "@/search/link";
 import { getEntry, search, type SearchIndex } from "@/search/search";
 
 const DESCRIPTION =
   "Search a prototype register of made-up Indian companies by current name, old name or company number.";
 
 interface PageSearch {
-  q?: string;
-  state?: string;
-  status?: string;
+  q?: string | undefined;
+  state?: string | undefined;
+  status?: string | undefined;
 }
-
-const text = (value: unknown) =>
-  typeof value === "string" && value !== "" ? value.slice(0, MAX_QUERY) : undefined;
 
 const MAX_QUERY = 200;
 const PAGE_SIZE = 20;
@@ -39,14 +37,13 @@ const EXAMPLES = [
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): PageSearch => {
-    const out: PageSearch = {};
-    const q = text(search["q"]);
-    const state = text(search["state"]);
-    const status = text(search["status"]);
-    if (q) out.q = q;
-    if (state) out.state = state;
-    if (status) out.status = status;
-    return out;
+    // Every key is always returned. A key left out would fall back to the raw
+    // value from the address, which may not be text.
+    return {
+      q: linkText(search["q"], MAX_QUERY),
+      state: linkText(search["state"], MAX_QUERY),
+      status: linkText(search["status"], MAX_QUERY),
+    };
   },
   head: () => ({
     meta: [
@@ -84,6 +81,13 @@ function Index() {
   }, [query, state, status, navigate]);
 
   useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, state, status]);
+
+  // A filter from a link that the company list does not have is ignored.
+  useEffect(() => {
+    if (!index) return;
+    setState((value) => knownFilter(value, index.states));
+    setStatus((value) => knownFilter(value, index.statuses));
+  }, [index]);
 
   const hasFilters = state !== "" || status !== "";
   const clearFilters = () => {
