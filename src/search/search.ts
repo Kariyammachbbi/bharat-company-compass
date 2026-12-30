@@ -1,5 +1,11 @@
 import { editDistance } from "./distance";
-import { LEGAL_WORDS, canonicalName, splitName, type Token } from "./normalize";
+import {
+  LEGAL_WORDS,
+  bracketAwareName,
+  canonicalName,
+  splitName,
+  type Token,
+} from "./normalize";
 import type { Company, Filters, Range, SearchOutcome, SearchResult, Tier } from "./types";
 
 /* ------------------------------------------------------------------ index */
@@ -25,8 +31,10 @@ export interface IndexedCompany {
   oldName: FieldIndex;
   isPrivate: boolean;
   lastSix: string;
-  /** Other companies whose current name is the same. */
+  /** Other companies whose current name is the same, brackets included. */
   sameNameCount: number;
+  /** Other companies whose current name differs only by brackets, e.g. "(India)" and "India". */
+  almostSameNameCount: number;
   /** Other companies currently using this company's old name. */
   oldNameUsedByCount: number;
 }
@@ -71,10 +79,17 @@ export function buildIndex(companies: Company[]): SearchIndex {
     const key = canonicalName(c.name);
     nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1);
   }
+  const strictCounts = new Map<string, number>();
+  for (const c of companies) {
+    const key = bracketAwareName(c.name);
+    strictCounts.set(key, (strictCounts.get(key) ?? 0) + 1);
+  }
 
   const entries: IndexedCompany[] = companies.map((company) => {
     const nameKey = canonicalName(company.name);
     const oldKey = company.oldName ? canonicalName(company.oldName) : "";
+    const sameIgnoringBrackets = (nameCounts.get(nameKey) ?? 1) - 1;
+    const sameName = (strictCounts.get(bracketAwareName(company.name)) ?? 1) - 1;
     const usedBy = oldKey ? (nameCounts.get(oldKey) ?? 0) - (oldKey === nameKey ? 1 : 0) : 0;
     return {
       company,
@@ -82,7 +97,8 @@ export function buildIndex(companies: Company[]): SearchIndex {
       oldName: indexField(company.oldName),
       isPrivate: isPrivateCompany(company),
       lastSix: company.companyNumber.slice(-6),
-      sameNameCount: (nameCounts.get(nameKey) ?? 1) - 1,
+      sameNameCount: sameName,
+      almostSameNameCount: sameIgnoringBrackets - sameName,
       oldNameUsedByCount: usedBy,
     };
   });

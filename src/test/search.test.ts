@@ -145,6 +145,35 @@ describe("old names", () => {
   });
 });
 
+describe("names that differ only by brackets", () => {
+  const withBrackets = (name: string) => companies.filter((c) => c.name === name);
+
+  it('still searches "(India)" and "India" as the same', () => {
+    expect(names("tarangini chemicals (india)").sort()).toEqual(
+      names("tarangini chemicals india").sort(),
+    );
+    expect(names("tarangini chemicals india")).toContain(
+      "Tarangini Chemicals (India) Private Limited",
+    );
+  });
+
+  it('counts them as "almost the same name", not as the same name', () => {
+    for (const entry of index.entries) {
+      const name = entry.company.name;
+      const twins = companies.filter(
+        (c) => c !== entry.company && c.name.replace(/[()]/g, "") === name.replace(/[()]/g, ""),
+      );
+      const identical = twins.filter((c) => c.name === name).length;
+      expect(entry.sameNameCount).toBe(identical);
+      expect(entry.almostSameNameCount).toBe(twins.length - identical);
+    }
+    expect(withBrackets("Tarangini Chemicals (India) Private Limited")).toHaveLength(2);
+    const tarangini = index.byNumber.get("U63994GJ2001PTC120139");
+    expect(tarangini?.sameNameCount).toBe(1);
+    expect(index.entries.some((e) => e.almostSameNameCount > 0)).toBe(true);
+  });
+});
+
 describe("company numbers", () => {
   it("finds the full number, in any case and with spaces", () => {
     for (const q of ["U16488TG1997PTC100685", " u16488tg1997ptc100685 ", "U16488 TG1997 PTC 100685"]) {

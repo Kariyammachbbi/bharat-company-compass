@@ -61,6 +61,9 @@ Run the tests with `bun run test`, and the page with `bun run dev`.
 - Only neighbouring pairs of words are joined or split, not three or more.
 - "Same name" means the same words including Private/Limited. "Abc Limited"
   and "Abc Private Limited" are treated as different names.
+  Names that differ only by brackets, such as "Abc (India) Limited" and
+  "Abc India Limited", are searched as the same but the warning says "almost
+  the same name".
 - Private or public is read from the company number (PTC / PLC), falling back
   to the name.
 - Built for hundreds or a few thousand rows. A much larger file would need a

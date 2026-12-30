@@ -41,6 +41,7 @@ export function CompanyCard({
   const { company } = result;
   const note = showMatchNote ? matchNote(result) : null;
   const others = entry.sameNameCount;
+  const almost = entry.almostSameNameCount;
 
   return (
     <li>
@@ -87,7 +88,7 @@ export function CompanyCard({
           <Fact label="Paid-up capital">{formatCapital(company.paidUpCapitalInr)}</Fact>
         </dl>
 
-        {(others > 0 || entry.oldNameUsedByCount > 0) && (
+        {(others > 0 || almost > 0 || entry.oldNameUsedByCount > 0) && (
           <ul className="mt-4 space-y-1.5 border-t pt-3 text-sm">
             {others > 0 && (
               <li className="flex gap-2">
@@ -97,6 +98,18 @@ export function CompanyCard({
                     {others} other {others === 1 ? "company has" : "companies have"} this same name.
                   </strong>{" "}
                   Check the company number, state and date.
+                </span>
+              </li>
+            )}
+            {almost > 0 && (
+              <li className="flex gap-2">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  <strong className="font-semibold">
+                    {almost} other {almost === 1 ? "company has" : "companies have"} almost the
+                    same name.
+                  </strong>{" "}
+                  Only the brackets differ. Check the company number, state and date.
                 </span>
               </li>
             )}

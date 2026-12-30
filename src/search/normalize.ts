@@ -50,3 +50,24 @@ export function canonicalName(text: string): string {
     .map((t) => LEGAL[t.text] ?? t.text)
     .join(" ");
 }
+
+/**
+ * Like canonicalName, but words written inside brackets stay marked, so
+ * "Abc (India) Limited" and "Abc India Limited" give different keys.
+ */
+export function bracketAwareName(text: string): string {
+  const lower = text.toLowerCase();
+  let depth = 0;
+  let at = 0;
+  return tokenize(text)
+    .map((t) => {
+      for (; at < t.start; at++) {
+        const ch = lower[at];
+        if (ch === "(" || ch === "[" || ch === "{") depth++;
+        else if ((ch === ")" || ch === "]" || ch === "}") && depth > 0) depth--;
+      }
+      const word = LEGAL[t.text] ?? t.text;
+      return depth > 0 ? `(${word})` : word;
+    })
+    .join(" ");
+}
