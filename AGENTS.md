@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Search logic lives in `src/search/` as pure TypeScript with no React or DOM imports; the interface only calls `buildIndex` and `search`. Why: the logic is tested on its own in `src/test/search.test.ts`.
+- Company data is read in the browser from `public/data/companies.csv`; no backend, database, login or AI call. Why: explicit product requirement.
